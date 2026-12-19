@@ -1,4 +1,5 @@
 import { config } from './config.js'
+import { CASES, CASE_TAGS, hasProof } from './cases.js'
 
 document.documentElement.classList.add('js')
 
@@ -66,6 +67,22 @@ document.querySelectorAll('[data-dropdown]').forEach((dropdown) => {
 })
 
 /* --------------------------------------------------------------------------
+   Booking: every primary CTA scrolls to the calendar on this page
+   -------------------------------------------------------------------------- */
+
+const bookingSection = document.getElementById('plan-intake')
+
+document.querySelectorAll('[data-booking]').forEach((link) => {
+  link.addEventListener('click', (event) => {
+    if (!bookingSection) return
+    event.preventDefault()
+    closeMenu()
+    bookingSection.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+    if (history.replaceState) history.replaceState(null, '', '#plan-intake')
+  })
+})
+
+/* --------------------------------------------------------------------------
    Scroll reveal
    -------------------------------------------------------------------------- */
 
@@ -123,17 +140,261 @@ document.addEventListener('visibilitychange', () => {
 })
 
 /* --------------------------------------------------------------------------
-   Mobile sticky CTA
+   Results — every case comes from cases.js
+   -------------------------------------------------------------------------- */
+
+const escapeHtml = (value) =>
+  String(value).replace(/[&<>"']/g, (character) => {
+    const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
+    return map[character]
+  })
+
+const caseMedia = (item) => {
+  const alt = `${item.naam} — ${item.resultaat}`
+  const srcset = `${item.foto.replace(/\.webp$/, '-800.webp')} 800w, ${item.foto} 1080w`
+  const inner = `<img src="${item.foto}" srcset="${srcset}" sizes="(max-width: 860px) 100vw, (max-width: 1240px) 50vw, 420px" alt="${escapeHtml(alt)}" width="1080" height="1350" loading="lazy" />
+    <span class="case-card__tag">${escapeHtml(item.sport)}</span>
+    ${item.video_duur ? `<span class="case-card__duration">▶ ${escapeHtml(item.video_duur)}</span>` : ''}
+    <span class="case-card__open">${item.video_url ? '▶ Bekijk het verhaal' : 'Bekijk resultaat'}</span>`
+
+  if (!item.video_url) {
+    return `<a class="case-card__media" href="${item.foto_full || item.foto}" target="_blank" rel="noopener" aria-label="Bekijk het resultaat van ${escapeHtml(item.naam)}">${inner}</a>`
+  }
+
+  return `<button class="case-card__media" type="button" data-case-video="${escapeHtml(item.video_url)}" data-case-poster="${escapeHtml(item.video_poster || item.foto)}" aria-label="Bekijk het verhaal van ${escapeHtml(item.naam)}">${inner}</button>`
+}
+
+const caseCard = (item) => {
+  const meta = [item.meta].filter(Boolean).map(escapeHtml).join(' · ')
+  const result = item.voor
+    ? `<span class="case-card__before">${escapeHtml(item.voor)}</span> → ${escapeHtml(item.resultaat)}`
+    : escapeHtml(item.resultaat)
+
+  return `<article class="case-card case-card--media" id="${escapeHtml(item.slug)}" data-case="${escapeHtml(item.tags.join(' '))}" data-case-slug="${escapeHtml(item.slug)}">
+    ${caseMedia(item)}
+    <div class="case-card__body">
+      <p class="case-card__meta">${meta}</p>
+      <h3><a href="resultaten.html#${escapeHtml(item.slug)}" data-case-link="${escapeHtml(item.slug)}">${escapeHtml(item.naam)}</a></h3>
+      <p class="case-card__result">${result}</p>
+      <p class="case-card__result-label">${escapeHtml(item.resultaatLabel || '')}</p>
+      ${item.verschil ? `<p class="case-card__diff">${escapeHtml(item.verschil)}</p>` : ''}
+      ${item.wat ? `<p class="case-card__what">${escapeHtml(item.wat)}</p>` : ''}
+      ${item.quote ? `<blockquote class="case-card__quote">“${escapeHtml(item.quote)}”</blockquote>` : ''}
+      <div class="case-card__actions">
+        <a class="link-arrow" href="resultaten.html#${escapeHtml(item.slug)}" data-case-link="${escapeHtml(item.slug)}">${
+          item.video_url ? `Bekijk het verhaal van ${escapeHtml(item.naam)}` : 'Bekijk het resultaat'
+        }</a>
+        <button class="case-card__share" type="button" data-share="${escapeHtml(item.slug)}">Deel</button>
+      </div>
+    </div>
+  </article>`
+}
+
+const publishedCases = CASES.filter(hasProof)
+
+// Grids outside the results page (Home, Coaching, sport pages, thank-you page).
+document.querySelectorAll('[data-case-grid]').forEach((grid) => {
+  if (grid.closest('[data-results]')) return
+
+  const slugs = grid.dataset.caseSlugs
+    ? grid.dataset.caseSlugs.split(',').map((slug) => slug.trim())
+    : null
+  let items = slugs
+    ? slugs.map((slug) => publishedCases.find((item) => item.slug === slug)).filter(Boolean)
+    : publishedCases.slice()
+
+  const limit = Number(grid.dataset.caseLimit || items.length)
+  items = items.slice(0, limit)
+
+  if (!items.length) {
+    grid.hidden = true
+    return
+  }
+
+  grid.innerHTML = items.map(caseCard).join('')
+})
+
+// The results page: filters, counts and "toon meer".
+const resultsRoot = document.querySelector('[data-results]')
+const filtersRoot = document.querySelector('[data-case-filters]')
+
+if (resultsRoot && filtersRoot) {
+  const grid = resultsRoot.querySelector('[data-case-grid]')
+  const countLabel = resultsRoot.querySelector('[data-case-count]')
+  const moreButton = resultsRoot.querySelector('[data-case-more]')
+  const PAGE = 6
+
+  let activeTag = 'alles'
+  let visible = PAGE
+
+  const counts = new Map()
+  CASE_TAGS.forEach((tag) => {
+    counts.set(
+      tag.key,
+      tag.key === 'alles'
+        ? publishedCases.length
+        : publishedCases.filter((item) => item.tags.includes(tag.key)).length,
+    )
+  })
+
+  filtersRoot.innerHTML = CASE_TAGS.filter((tag) => counts.get(tag.key) > 0)
+    .map(
+      (tag) => `<button class="chip${tag.key === 'alles' ? ' is-active' : ''}" type="button" data-filter="${tag.key}" aria-pressed="${
+        tag.key === 'alles'
+      }">${tag.label} <span>${counts.get(tag.key)}</span></button>`,
+    )
+    .join('')
+
+  const chips = Array.from(filtersRoot.querySelectorAll('[data-filter]'))
+
+  const matches = (item) => activeTag === 'alles' || item.tags.includes(activeTag)
+
+  const renderResults = () => {
+    const filtered = publishedCases.filter(matches)
+    const shown = filtered.slice(0, visible)
+
+    grid.innerHTML = shown.map(caseCard).join('')
+
+    if (countLabel) {
+      countLabel.textContent =
+        filtered.length === 1 ? '1 resultaat' : `${filtered.length} resultaten`
+    }
+
+    if (moreButton) {
+      moreButton.hidden = shown.length >= filtered.length
+      moreButton.textContent = `Toon meer resultaten (${filtered.length - shown.length})`
+    }
+
+    grid.querySelectorAll('[data-case]').forEach((card) => {
+      card.classList.toggle('is-target', `#${card.dataset.caseSlug}` === window.location.hash)
+    })
+  }
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      activeTag = chip.dataset.filter
+      visible = PAGE
+      chips.forEach((other) => {
+        const active = other === chip
+        other.classList.toggle('is-active', active)
+        other.setAttribute('aria-pressed', String(active))
+      })
+      renderResults()
+    })
+  })
+
+  if (moreButton) {
+    moreButton.addEventListener('click', () => {
+      visible += PAGE
+      renderResults()
+    })
+  }
+
+  const openFromHash = () => {
+    const slug = window.location.hash.replace('#', '')
+    if (!slug) return
+    const item = publishedCases.find((entry) => entry.slug === slug)
+    if (!item) return
+
+    activeTag = 'alles'
+    const index = publishedCases.filter(matches).findIndex((entry) => entry.slug === slug)
+    visible = Math.max(PAGE, index + 1)
+
+    chips.forEach((chip) => {
+      const active = chip.dataset.filter === 'alles'
+      chip.classList.toggle('is-active', active)
+      chip.setAttribute('aria-pressed', String(active))
+    })
+
+    renderResults()
+
+    const card = document.getElementById(slug)
+    if (card) {
+      card.classList.add('is-target')
+      card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' })
+    }
+  }
+
+  renderResults()
+  openFromHash()
+  window.addEventListener('hashchange', openFromHash)
+}
+
+// Case links on other pages: jump straight to the case, even if it is not in
+// the first page of results yet.
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('[data-case-link]')
+  if (!link) return
+  if (!resultsRoot) return
+  event.preventDefault()
+  const slug = link.dataset.caseLink
+  history.replaceState(null, '', `#${slug}`)
+  window.dispatchEvent(new HashChangeEvent('hashchange'))
+})
+
+// Share one case: resultaten.html#naam
+document.addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-share]')
+  if (!button) return
+
+  const url = new URL(`resultaten.html#${button.dataset.share}`, window.location.href).href
+  const label = button.textContent
+
+  try {
+    await navigator.clipboard.writeText(url)
+    button.textContent = 'Gekopieerd'
+  } catch (error) {
+    button.textContent = url
+  }
+
+  window.setTimeout(() => {
+    button.textContent = label
+  }, 2200)
+})
+
+// Video inside a case card opens inline; poster only, no autoplay with sound.
+document.addEventListener('click', (event) => {
+  const trigger = event.target.closest('[data-case-video]')
+  if (!trigger) return
+
+  const media = trigger
+  const src = media.dataset.caseVideo
+  const poster = media.dataset.casePoster
+
+  if (media.querySelector('video')) {
+    const video = media.querySelector('video')
+    if (video.paused) video.play().catch(() => {})
+    else video.pause()
+    return
+  }
+
+  media.innerHTML = `<video src="${src}" poster="${poster}" controls playsinline preload="metadata"></video>`
+  const video = media.querySelector('video')
+  video.play().catch(() => {})
+  media.classList.add('is-playing')
+})
+
+/* --------------------------------------------------------------------------
+   Mobile sticky CTA + floating WhatsApp
    -------------------------------------------------------------------------- */
 
 const mobileCta = document.querySelector('[data-mobile-cta]')
-const heroSection = document.querySelector('.hero, .about-hero')
+const heroSection = document.querySelector('.hero, .about-hero, .intake-header')
 
 if (mobileCta && heroSection) {
   const syncCta = () => {
+    const isMobile = window.innerWidth <= 768
     const past = heroSection.getBoundingClientRect().bottom < 80
-    mobileCta.classList.toggle('is-visible', past && window.innerWidth <= 1024)
-    mobileCta.setAttribute('aria-hidden', String(!(past && window.innerWidth <= 1024)))
+    let bookingVisible = false
+
+    if (bookingSection) {
+      const rect = bookingSection.getBoundingClientRect()
+      bookingVisible = rect.top < window.innerHeight * 0.92 && rect.bottom > 0
+    }
+
+    const visible = isMobile && past && !bookingVisible
+    mobileCta.classList.toggle('is-visible', visible)
+    mobileCta.setAttribute('aria-hidden', String(!visible))
   }
   syncCta()
   window.addEventListener('scroll', syncCta, { passive: true })
@@ -209,8 +470,9 @@ function buildWheelSvg() {
     ${connectors}
     <g class="wheel__centre-group" style="transform-box:fill-box;transform-origin:center">
       <circle class="wheel__centre" cx="${mid}" cy="${mid}" r="${centreR}" />
-      <text class="wheel__centre-label" x="${mid}" y="${mid + 4}" text-anchor="middle">JIJ</text>
-      <text class="wheel__centre-sub" x="${mid}" y="${mid + 22}" text-anchor="middle">werk · gezin · doel</text>
+      <text class="wheel__centre-label" x="${mid}" y="${mid - 4}" text-anchor="middle">JOUW LIJF</text>
+      <text class="wheel__centre-sub" x="${mid}" y="${mid + 14}" text-anchor="middle">jouw doel</text>
+      <text class="wheel__centre-sub" x="${mid}" y="${mid + 30}" text-anchor="middle">jouw week</text>
     </g>
     ${pieces}
   </svg>`
@@ -228,6 +490,8 @@ function initWheel(wheel) {
 
   const pieces = Array.from(canvas.querySelectorAll('.wheel__piece'))
   let current = 'TRAIN'
+
+  const accordion = document.querySelector('[data-wheel-accordion]')
 
   const activate = (key) => {
     if (!copy[key]) return
@@ -249,7 +513,6 @@ function initWheel(wheel) {
     }
   }
 
-  const accordion = document.querySelector('[data-wheel-accordion]')
   if (accordion) {
     accordion.innerHTML = PILLARS.map(
       (pillar) => `
@@ -258,7 +521,7 @@ function initWheel(wheel) {
           <span class="wheel-accordion__name">${pillar.key}</span>
           <span class="wheel-accordion__plus" aria-hidden="true">+</span>
         </button>
-        <div class="wheel-accordion__panel"><p>${copy[pillar.key] || ''}</p></div>
+        <div class="wheel-accordion__panel"><div>${copy[pillar.key] || ''}</div></div>
       </div>`,
     ).join('')
 
@@ -329,29 +592,6 @@ function initWheel(wheel) {
 document.querySelectorAll('[data-wheel]').forEach(initWheel)
 
 /* --------------------------------------------------------------------------
-   Case filters
-   -------------------------------------------------------------------------- */
-
-const filterChips = document.querySelectorAll('[data-filter]')
-
-if (filterChips.length) {
-  filterChips.forEach((chip) => {
-    chip.addEventListener('click', () => {
-      const filter = chip.dataset.filter
-      filterChips.forEach((other) => {
-        const active = other === chip
-        other.classList.toggle('is-active', active)
-        other.setAttribute('aria-pressed', String(active))
-      })
-      document.querySelectorAll('[data-case]').forEach((card) => {
-        const categories = (card.dataset.case || '').split(' ')
-        card.hidden = filter !== 'alles' && !categories.includes(filter)
-      })
-    })
-  })
-}
-
-/* --------------------------------------------------------------------------
    Video tiles (activates as soon as a source is supplied)
    -------------------------------------------------------------------------- */
 
@@ -377,6 +617,7 @@ document.querySelectorAll('[data-video-tile]').forEach((tile) => {
     video.playsInline = true
     if (tile.dataset.poster) video.poster = tile.dataset.poster
     tile.appendChild(video)
+    tile.classList.add('is-playing')
     video.play().catch(() => {})
   }
 
@@ -387,6 +628,16 @@ document.querySelectorAll('[data-video-tile]').forEach((tile) => {
       playTile()
     }
   })
+})
+
+/* --------------------------------------------------------------------------
+   VSL slots stay hidden until Ruben delivers the video
+   -------------------------------------------------------------------------- */
+
+document.querySelectorAll('[data-vsl]').forEach((slot) => {
+  const src = slot.dataset.video || slot.dataset.src
+  if (!src) return
+  slot.hidden = false
 })
 
 /* --------------------------------------------------------------------------
@@ -408,7 +659,7 @@ document.querySelectorAll('[data-contact-form]').forEach((form) => {
 
     if (!config.formEndpoint) {
       show(
-        'Het formulier is nog niet gekoppeld. Boek intussen direct een gratis intake, dan spreken we je snel.',
+        'Het formulier is nog niet gekoppeld. Plan intussen je gratis intakegesprek, dan spreken we je snel.',
         'error',
       )
       return
@@ -430,7 +681,7 @@ document.querySelectorAll('[data-contact-form]').forEach((form) => {
       show('Bedankt. Je bericht is binnen — je hoort snel van ons.', 'ok')
       track('Lead', { content_name: 'Contactformulier' })
     } catch (error) {
-      show('Er ging iets mis bij het versturen. Probeer het opnieuw of boek direct een intake.', 'error')
+      show('Er ging iets mis bij het versturen. Probeer het opnieuw of plan je intakegesprek.', 'error')
     } finally {
       if (button) {
         button.disabled = false
@@ -441,7 +692,7 @@ document.querySelectorAll('[data-contact-form]').forEach((form) => {
 })
 
 /* --------------------------------------------------------------------------
-   WhatsApp + webshop + Instagram links from config
+   WhatsApp + Instagram links from config
    -------------------------------------------------------------------------- */
 
 document.querySelectorAll('[data-whatsapp]').forEach((link) => {

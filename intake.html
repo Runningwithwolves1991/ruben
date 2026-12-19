@@ -3,18 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Plan je gratis intake | Running With Wolves</title>
+    <title>Plan je gratis intakegesprek | Running With Wolves</title>
     <meta
       name="description"
-      content="Plan een gratis intake. We kijken waar je staat, wat je doel is, wat je tegenhoudt en welke route voor jou het meest logisch is."
+      content="Plan je gratis intakegesprek. We kijken waar je staat, wat je doel is, wat je tegenhoudt en welke route voor jou het meest logisch is."
     />
     <link rel="canonical" href="https://runningwithwolves.nl/intake.html" />
     <meta name="robots" content="noindex, follow" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="nl_NL" />
-    <meta property="og:title" content="Plan je gratis intake — Running With Wolves" />
+    <meta property="og:title" content="Plan je gratis intakegesprek — Running With Wolves" />
     <meta property="og:description" content="Geen verplichtingen. Wel duidelijkheid." />
-    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon.png" type="image/png" />
     <link rel="stylesheet" href="style.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,36 +23,36 @@
       rel="stylesheet"
     />
   </head>
-  <body>
+  <body data-page-event="ViewContent">
     <header class="intake-header">
       <div class="wrap">
         <a class="brand" href="index.html" aria-label="Running With Wolves — home">
-          <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
-            <path d="M6 4.2l5 3.1h2l5-3.1-1.3 7L12 20.4 6.3 11.2z" />
-            <circle cx="9.8" cy="10.8" r=".85" fill="currentColor" stroke="none" />
-            <circle cx="14.2" cy="10.8" r=".85" fill="currentColor" stroke="none" />
-          </svg>
+          <img class="brand__mark" src="mark-black.png" alt="" width="49" height="26" />
           <span class="brand__type">Running With Wolves<span>Endurance coaching · Haarlem</span></span>
         </a>
       </div>
     </header>
 
     <main id="main">
-      <section class="section">
+      <section class="section" id="plan-intake">
         <div class="wrap">
           <div class="intake-grid">
             <div>
-              <p class="eyebrow">GRATIS INTAKE</p>
-              <h1>Plan je gratis intake.</h1>
+              <p class="eyebrow">GRATIS INTAKEGESPREK</p>
+              <h1>Plan je gratis intakegesprek.</h1>
               <p class="lede">
                 In dit gesprek ontdekken we waar je nu staat, wat je doel is, wat je tegenhoudt en welke route voor jou
                 het meest logisch is. Geen verplichtingen. Wel duidelijkheid. En is er een klik, dan kunnen we snel
                 starten.
               </p>
 
+              <div class="intake-person">
+                <img src="portrait-ruben.webp" srcset="portrait-ruben-800.webp 800w, portrait-ruben.webp 1200w" sizes="(max-width: 860px) 90vw, 40vw" alt="Ruben Wolvekamp" width="1000" height="1250" loading="lazy" />
+                <p><strong>Je spreekt mij of een van onze coaches.</strong><br />Geen verkooppraatje, wel een eerlijk plan.</p>
+              </div>
+
               <h3 style="margin: 40px 0 16px">Wat kun je verwachten?</h3>
               <ul class="bullets">
-                <!-- Ruben: bevestig de duur van de intake -->
                 <li>Een gesprek van 30 minuten</li>
                 <li>We kijken naar je trainingsachtergrond, je doel en je week: werk, gezin, agenda</li>
                 <li>Je hoort welk traject bij je past en wat de investering is</li>
@@ -61,15 +61,15 @@
               <div class="intake-quotes">
                 <figure>
                   <blockquote>“In 2025 op elke afstand een PR.”</blockquote>
-                  <figcaption>Bas</figcaption>
+                  <figcaption>Bas · marathon</figcaption>
                 </figure>
                 <figure>
                   <blockquote>“Van triathlondebuut naar halve marathon-PR.”</blockquote>
-                  <figcaption>Sandjay</figcaption>
+                  <figcaption>Sandjay · triathlon</figcaption>
                 </figure>
                 <figure>
                   <blockquote>“Van HYROX naar mijn eerste halve marathon in 3 maanden.”</blockquote>
-                  <figcaption>Vanessa</figcaption>
+                  <figcaption>Vanessa · halve marathon</figcaption>
                 </figure>
               </div>
             </div>
@@ -77,20 +77,21 @@
             <div>
               <div class="intake-calendar">
                 <iframe
-                  title="Boek een gratis intake"
-                  src="https://api.leadconnectorhq.com/widget/booking/runningwithwolvesintake15"
-                  data-calendar="https://api.leadconnectorhq.com/widget/booking/runningwithwolvesintake15"
-                  loading="lazy"
+                  src="https://api.leadconnectorhq.com/widget/bookings/intakegesprek-rww"
+                  id="ghl-intake-page"
+                  title="Plan je gratis intakegesprek"
                   scrolling="no"
+                  loading="lazy"
                 ></iframe>
               </div>
               <p class="form__note" style="margin-top: 16px">
-                Lukt het niet in de agenda? <a href="contact.html">Stuur een bericht</a> en we plannen het samen.
+                Lukt het niet met de agenda? <a href="contact.html">Stuur een bericht</a>, dan plannen we het samen.
               </p>
             </div>
           </div>
         </div>
       </section>
+      <script src="https://link.msgsndr.com/js/form_embed.js" async></script>
     </main>
 
     <div class="consent" data-consent>

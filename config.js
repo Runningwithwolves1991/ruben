@@ -7,7 +7,7 @@ export const config = {
 
   // GoHighLevel
   formEndpoint: '', // e.g. https://services.leadconnectorhq.com/hooks/... (website-contact + tag)
-  ghlCalendarId: 'runningwithwolvesintake15',
+  ghlCalendarId: 'intakegesprek-rww', // frame URL lives in the pages; redirect to bedankt.html is set in GHL
 
   // Contact — leave whatsappNumber empty to hide the WhatsApp links.
   whatsappNumber: '', // international format without +, e.g. '31612345678'

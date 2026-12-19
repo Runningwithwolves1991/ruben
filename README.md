@@ -1,140 +1,112 @@
 # Running With Wolves — website
 
-Premium endurance-coaching site (Dutch only) built from the RWW build brief.
-Static HTML, CSS and vanilla JavaScript on Vite. Every page is a single `.html`
-file directly in this folder — no subfolders for pages, styles or images.
+Statische marketingsite (19 pagina's) voor Running With Wolves.
+Alle bestanden staan **plat in deze map**: geen submappen, geen build nodig om te bekijken.
 
-## Bekijken
+## Snel bekijken
 
-Er is geen build nodig: elk bestand staat plat in deze map en de stylesheet is
-een gewone `<link>`, dus je kunt de map zo op elke statische host zetten of
-lokaal serveren:
-
-```sh
-python3 -m http.server 8000
+```bash
+npx vite --host 127.0.0.1 --port 5180   # live preview met auto-reload
 ```
 
-Voor ontwikkeling met live reload:
+Of gewoon `index.html` openen in de browser: alle CSS, JS, afbeeldingen en video's
+staan naast de pagina's, dus de site werkt ook zonder server.
 
-```sh
-npm install
-npm run dev
+## Publiceren
+
+```bash
+npm run build        # → dist/ (19 pagina's + assets)
 ```
 
-`bun install && bun run dev` werkt ook. Bouwen kan met `npm run build` (output in
-`dist/`), previewen met `npm run preview`.
+`deploy.json` + `worker.js` horen bij de Sites-deploy (statische assets via `dist/`).
+De video's en de volledige resultaatkaarten worden bij de build meegekopieerd naar
+`dist/`, omdat ze via `data-src`, `srcset` en `href` verwijzen en niet door Vite
+herschreven worden.
 
-## Pages
+## Pagina's
 
-| Page | File |
+| Bestand | Wat het is |
 | --- | --- |
-| Home | `index.html` |
-| Coaching | `coaching.html` |
-| Triathlon & Ironman | `coaching-triathlon-ironman.html` |
-| (Halve) marathon | `coaching-marathon.html` |
-| Ultra | `coaching-ultra.html` |
-| Werkwijze | `werkwijze.html` |
-| Resultaten | `resultaten.html` |
-| Over ons | `over-ons.html` |
-| Kennis | `kennis.html` |
-| Artikel — rustige duurlopen | `kennis-rustige-duurlopen.html` |
-| Artikel — fuelling | `kennis-fuelling-per-uur.html` |
-| Artikel — kracht | `kennis-kracht-voor-lopers.html` |
-| Contact | `contact.html` |
-| Intake (niet in het menu) | `intake.html` |
-| Intake bedankt | `intake-bedankt.html` |
-| Juridisch | `privacy.html`, `cookies.html`, `algemene-voorwaarden.html` |
+| `index.html` | Homepage: hero, cijfers, herkenning, 360°-wiel, bewijs, coach, team, sporten, start, voor wie, FAQ, agenda |
+| `coaching.html` | RWW 360° Coaching: wiel, plan, pakketten zonder prijzen, tijdlijn, cases |
+| `coaching-triathlon-ironman.html`, `coaching-marathon.html`, `coaching-ultra.html` | De drie sporten (hero, herkenning, wat je bereikt, aanpak, coach, bewijs, FAQ, agenda) |
+| `werkwijze.html` | De 360°-aanpak + 9 overtuigingen |
+| `resultaten.html` | Testimonialmuur: filters met aantallen, cases uit `cases.js`, deep links, video's, reviews |
+| `over-ons.html` | Ruben, statstrip, manifest, tijdlijn, team, certificeringen |
+| `kennis.html` + `kennis-*.html` | Blogindex en drie artikelen |
+| `contact.html` | Contactformulier + agenda |
+| `intake.html` | Agenda (`#plan-intake`) |
+| `bedankt.html` | Bedankpagina na het boeken (noindex, buiten het menu) |
+| `intake-bedankt.html` | Oude URL, stuurt door naar `bedankt.html` |
+| `privacy.html`, `cookies.html`, `algemene-voorwaarden.html` | Juridisch (nog te vullen) |
+| `style.css` | Volledig design system (tokens, typografie, componenten, responsive) |
+| `main.js` | Header, menu, reveal, 360°-wiel, cases, filters, deep links, video's, agenda, formulier, UTM, consent |
+| `cases.js` | **Alle resultaten** — één bron voor elke kaart op de site |
+| `config.js` | Analytics-ID's, formulier-endpoint, WhatsApp, Instagram |
 
-All internal links are relative (`coaching.html`, `intake.html`), so the site
-also works from a subdirectory. `vite.config.js` picks up every `.html` file in
-this folder — no page needs registering.
+## Resultaten beheren
 
-## Editing copy
-
-Open the page file and edit the text between the tags. Class names describe the
-role (`hero`, `section--bone`, `case-feature`, `pull-quote`, …); leave them alone
-and the design keeps working. All Dutch copy came from the brief and should be
-used word for word.
-
-### Adding a case card
-
-Copy one `<article class="case-card" data-case="marathon">` block on
-`resultaten.html`. `data-case` accepts `marathon`, `triathlon` or `eerste` (the
-filter chips above the grid use those values). The big number is live text, not
-an image — update `.result-card__big`.
-
-### Adding a blog post
-
-Copy `kennis-rustige-duurlopen.html` to `kennis-<nieuwe-slug>.html`, change the
-copy and title, then add a `<a class="post-card" href="kennis-<nieuwe-slug>.html" data-case="training">`
-card on `kennis.html`. Migrate older posts the same way and keep their old URLs
-working with 301 redirects at the host. Add new pages to `sitemap.xml`.
-
-### The 360° wheel
-
-The wheel is inline SVG, generated in `main.js` (`buildWheelSvg`) so the labels
-stay sharp and the animation runs. The text per pillar lives in the page itself:
-inside `[data-wheel-copy]`, one `[data-pillar]` per pillar. Change the copy there;
-the wheel, the desktop panel and the mobile accordion all read from it. The
-animation respects `prefers-reduced-motion`.
-
-## Swapping photos and video
-
-Every image sits in this folder next to the HTML. The current files are **graded
-placeholders** generated in the RWW palette — replace each file with the real
-photo of the same name (or re-run `node make-placeholders.mjs`) and no layout
-changes are needed:
-
-- `hero-home.svg`, `hero-triathlon.svg`, `hero-marathon.svg`, `hero-ultra.svg`, `hero-coaching.svg`, `about-hero.svg`
-- `portrait-ruben.svg`, `story-ruben.svg`, `race-haarlem.svg`, `training-workout.svg`, `ultra-ruben.svg`
-- `tile-triathlon.svg`, `tile-marathon.svg`, `tile-ultra.svg`
-- `poster-1.svg` … `poster-4.svg` (testimonial posters)
-- `favicon.svg`
-
-Keep the treatment consistent: saturation −20%, warm grade, shadows towards
-`#3B2416`, highlights towards `#F8F4EC`. Export as WebP or AVIF, lazy-load
-everything below the fold.
-
-Testimonial videos: add a URL to `data-src` on a `.video-tile` (or `.video-wide`)
-and the tile becomes playable with sound and controls. Host the MP4 on Vimeo,
-Bunny Stream or the site platform — never embed from Drive.
-
-For the hero: add a `<video>` in `.hero__media` with `autoplay muted loop
-playsinline` and a `poster`, and the existing image stays as the still fallback.
-
-## Site configuration
-
-`config.js` holds everything that still needs a real value:
+Open `cases.js`. Elke case is één object:
 
 ```js
-ga4Id, clarityId, metaPixelId   // analytics, only loaded after consent
-formEndpoint                    // GoHighLevel webhook for the contact form + tag website-contact
-ghlCalendarId                   // 'runningwithwolvesintake15'
-whatsappNumber                  // leave empty to hide the WhatsApp links
-instagramUrl, webshopUrl
+{
+  slug: 'bas',                 // anker: resultaten.html#bas
+  naam: 'Bas',
+  meta: 'Marathon · PR',       // regel onder de foto
+  sport: 'Marathon',           // tag op de foto
+  tags: ['marathon', 'pr'],    // filters: marathon, halve-marathon, triathlon, ultra, lijf, eerste, pr
+  voor: '',                    // oude tijd, leeg laten als die er niet is
+  resultaat: '3:02:13',        // groot getal / uitslag
+  resultaatLabel: 'Marathon-PR',
+  verschil: 'Vier PR’s in één jaar',
+  wat: 'Wat we deden in één zin.',
+  quote: 'Korte quote van de sporter.',
+  foto: 'case-bas.webp',       // kaartbeeld (4:5)
+  video_url: '',               // leeg = geen video, kaart opent de foto
+  video_poster: '',
+  video_duur: '',
+}
 ```
 
-The intake calendar is embedded from GoHighLevel on `intake.html`. UTM parameters
-are carried from the ad click, stored for the session and appended to every
-`intake.html` link and to the calendar iframe, so campaigns stay attributable.
+**Regel: geen naam zonder bewijs.** Een case zonder `foto` én zonder `video_url`
+wordt niet gerenderd. Voeg je een case toe, dan verschijnen de kaarten op Home,
+Coaching, de sportpagina's en Resultaten automatisch. Nieuwe afbeeldingen horen in
+deze map te staan; de build kopieert `case-*.webp` mee.
 
-Tracking events are wired and fire only after cookie consent: `PageView` on all
-pages, `ViewContent` on the sport pages, `werkwijze.html`, `resultaten.html`,
-`Lead` on the contact form, `Schedule` on `intake-bedankt.html`.
+## Agenda (GoHighLevel)
 
-## Before launch
+De agenda staat als herbruikbaar blok met anker `#plan-intake` op Home, Coaching,
+de drie sportpagina's, Resultaten, Werkwijze, Over ons, Kennis en Contact:
 
-- Real photography and testimonial videos from the shared Drive folder.
-- GoHighLevel booking link, intake duration, contact form endpoint.
-- GA4, Clarity and Meta Pixel IDs.
-- WhatsApp number and the existing webshop URL.
-- Legal texts (privacy, cookies, terms) — the current pages are marked as concepts.
-- Athlete consent, coach names/photos, Google Business profile.
-- 301 redirects for all current URLs and old blog posts (old paths → the flat
-  `.html` files).
+```
+https://api.leadconnectorhq.com/widget/bookings/intakegesprek-rww
+```
 
-## Publish
+De GHL-embed (`https://link.msgsndr.com/js/form_embed.js`) staat op elke pagina met
+een agenda en zorgt voor de auto-resize. Alle primaire CTA's scrollen naar
+`#plan-intake` op dezelfde pagina; op pagina's zonder agenda linken ze naar
+`intake.html#plan-intake`.
 
-The production build lands in `dist/`. `deploy.json` serves it through the
-Cloudflare `ASSETS` binding (`worker.js`), so `sites_deploy` with that manifest is
-all that is needed when publishing is approved.
+**Nog instellen in GHL:** de redirect na boeken naar
+`https://runningwithwolves.nl/bedankt.html`.
+
+## Beeld en video
+
+- Foto's staan als WebP (max ~200 kB) met een 800 px-variant en `srcset`.
+  Alleen `hero-home.jpg` blijft staan als social preview (og:image).
+- Video's: `testimonial-1…4.mp4` + posters, en `testimonial-full.mp4` (38 s).
+- Logo's: `mark-black.png` (header), `logo-rww-white.png` (footer), `favicon.png`.
+
+## Nog aan te leveren
+
+| Wat | Waar |
+| --- | --- |
+| WhatsApp-nummer | `config.js` → `whatsappNumber` (anders blijven de WhatsApp-knoppen verborgen) |
+| GHL-formulier of webhook | `config.js` → `formEndpoint` |
+| VSL's (Home, sporten, bedankt, 360°-uitleg, Ruben) | `data-vsl`-blokken staan klaar maar verborgen |
+| Video's per case | `video_url` in `cases.js` |
+| Tweede en derde coach (naam, foto, specialisatie, PR) | Team-secties op Home en Over ons |
+| Product-screenshots (TrainingPeaks, FoodCoach, check-in, raceplan) | Coaching |
+| 3–6 Google-reviewteksten | Home, Resultaten, Intake |
+| Juridische teksten | Privacy, cookies, voorwaarden |
+| Inhoud per pakket (Basis, Extended, All-in) | Coaching |
