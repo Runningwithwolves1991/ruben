@@ -710,6 +710,20 @@ button {
   color: var(--chocolate);
 }
 
+/* Lichte achtergrond: donkere letters in plaats van het wit van de fotoheaders. */
+.hero--page .eyebrow {
+  color: var(--cocoa);
+}
+
+.hero--page .btn--ghost {
+  color: var(--chocolate);
+  box-shadow: inset 0 0 0 1px rgba(59, 36, 22, 0.4);
+}
+
+.hero--page .btn--ghost:hover {
+  background: rgba(59, 36, 22, 0.08);
+}
+
 .hero-split {
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
