@@ -11,19 +11,19 @@
 
 export const CASES = [
   {
-    slug: 'ruben-smouters',
-    naam: 'Ruben Smouters',
+    slug: 'ruben-smouter',
+    naam: 'Ruben Smouter',
     meta: 'Triathlon · Ironman-debuut',
     sport: 'Triathlon',
     tags: ['triathlon', 'eerste'],
     afstand: '',
     voor: '',
-    resultaat: 'Ironman in 10 uur',
+    resultaat: 'Ironman in 10:08',
     resultaatLabel: 'Debuut in Barcelona',
     verschil: 'Won in 2026 zijn age group op de halve triathlon',
     wat: '',
     quote: '',
-    foto: 'case-ruben-smouters-v2.webp',
+    foto: 'case-ruben-smouter-v2.webp',
     video_url: 'testimonial-2.mp4',
     video_poster: '',
     video_duur: '0:45',
