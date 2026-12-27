@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cookiebeleid — Running With Wolves</title>
+    <title>Cookieverklaring — Running With Wolves</title>
     <meta name="description" content="Welke cookies Running With Wolves gebruikt en hoe je zelf kiest." />
     <link rel="canonical" href="https://runningwithwolves.nl/cookies.html" />
     <meta name="robots" content="noindex, follow" />
@@ -32,38 +32,25 @@
         <div class="wrap">
           <div class="prose">
             <p class="eyebrow">JURIDISCH</p>
-            <h1>Cookiebeleid</h1>
-            <p class="form__note" style="margin-bottom: 40px">
-              Concept — deze tekst wordt vóór livegang juridisch gecontroleerd en aangevuld door Running With Wolves.
-            </p>
+            <h1>Cookieverklaring</h1>
+            <p>Wij plaatsen zelf geen cookies voor statistieken of advertenties. De agenda op onze site komt van een externe dienst die wel cookies plaatst. Daarom laden we de agenda pas als jij daarvoor kiest.</p>
 
-            <h2>Wat we bewaren</h2>
-            <p>
-              Deze site gebruikt geen advertentie- of statistiekcookies zonder jouw toestemming. We bewaren alleen je
-              keuze in de cookiebanner, zodat we die niet bij elk bezoek opnieuw hoeven te vragen.
-            </p>
+            <h2>1. Wat we gebruiken</h2>
+            <table class="legal-table"><thead><tr><th>Naam of dienst</th><th>Waarvoor</th><th>Wanneer</th><th>Hoe lang</th></tr></thead><tbody>
+              <tr><td data-label="Naam of dienst">rww-utm (Running With Wolves)</td><td data-label="Waarvoor">Onthoudt via welke link of campagne je kwam en geeft dat door als je een intake boekt</td><td data-label="Wanneer">Als je via een campagnelink komt</td><td data-label="Hoe lang">Tot je het tabblad sluit</td></tr>
+              <tr><td data-label="Naam of dienst">msgsndr_id en a (GoHighLevel)</td><td data-label="Waarvoor">Herkent je browser in de agenda</td><td data-label="Wanneer">Als je de agenda opent</td><td data-label="Hoe lang">30 dagen</td></tr>
+              <tr><td data-label="Naam of dienst">_ga en _ga_7WR7KWXYT8 (Google Analytics, via GoHighLevel)</td><td data-label="Waarvoor">Statistieken over het gebruik van de agenda</td><td data-label="Wanneer">Als je de agenda opent</td><td data-label="Hoe lang">30 dagen</td></tr>
+              <tr><td data-label="Naam of dienst">__stripe_mid en __stripe_sid (Stripe, via GoHighLevel)</td><td data-label="Waarvoor">Voorkomt fraude bij betalingen</td><td data-label="Wanneer">Als je de agenda opent</td><td data-label="Hoe lang">1 jaar en 30 minuten</td></tr>
+              <tr><td data-label="Naam of dienst">__cf_bm (Cloudflare, via GoHighLevel)</td><td data-label="Waarvoor">Beveiligt de agenda tegen bots</td><td data-label="Wanneer">Als je de agenda opent</td><td data-label="Hoe lang">30 minuten</td></tr>
+              <tr><td data-label="Naam of dienst">Google Fonts</td><td data-label="Waarvoor">Laadt de lettertypes. Google ontvangt daarbij je IP-adres</td><td data-label="Wanneer">Bij elk bezoek</td><td data-label="Hoe lang">We plaatsen hiervoor geen cookie</td></tr>
+            </tbody></table>
 
-            <h2>Analytische cookies</h2>
-            <p>
-              Met jouw toestemming gebruiken we Google Analytics 4 en Microsoft Clarity om te zien welke pagina's worden
-              gelezen en waar bezoekers vastlopen. Deze gegevens zijn geanonimiseerd en gebruiken we alleen om de site te
-              verbeteren.
-            </p>
+            <h2>2. Jouw keuze</h2>
+            <p>Wil je geen cookies van de agenda? Open de agenda dan niet en <a href="contact.html">stuur ons een bericht</a>. Dan plannen we je intake samen. Heb je de agenda al geopend, dan kun je de cookies verwijderen in de instellingen van je browser.</p>
 
-            <h2>Marketingcookies</h2>
-            <p>
-              Met jouw toestemming gebruiken we de Meta Pixel om te meten welke campagnes tot een intake leiden. Zonder
-              toestemming wordt deze pixel niet geladen.
-            </p>
-
-            <h2>Je keuze aanpassen</h2>
-            <p>
-              Je kunt je keuze op elk moment intrekken door de cookies van deze site in je browser te wissen. Bij je
-              volgende bezoek zie je de banner opnieuw.
-            </p>
-
-            <h2>Contact</h2>
-            <p>Vragen over cookies? Neem contact op via <a href="contact.html">de contactpagina</a>.</p>
+            <h2>3. Vragen</h2>
+            <p>Mail naar <a href="mailto:info@runningwithwolves.nl">info@runningwithwolves.nl</a>. In de <a href="privacy.html">privacyverklaring</a> lees je hoe we met je persoonsgegevens omgaan.</p>
+            <p>Laatst bijgewerkt: 27 december 2026</p>
           </div>
         </div>
       </section>
@@ -95,18 +82,22 @@
               </div>
             </div>
             <div class="booking-calendar">
-              <iframe
-                src="https://api.leadconnectorhq.com/widget/bookings/intakegesprek-rww"
+              <div class="calendar-gate" data-calendar-gate>
+                <p class="calendar-gate__title">Kies zelf een moment</p>
+                <p>De agenda komt van GoHighLevel en plaatst cookies, ook voor statistieken. Met de knop ga je daarmee akkoord. <a href="cookies.html">Lees meer over cookies</a>.</p>
+                <button class="btn btn--primary" type="button" data-calendar-open>Toon de agenda</button>
+                <p>Liever niet? <a href="contact.html">Stuur een bericht</a>, dan plannen we het samen.</p>
+              </div>
+              <iframe hidden
+                data-calendar="https://api.leadconnectorhq.com/widget/bookings/intakegesprek-rww"
                 id="ghl-intake-cookies"
                 title="Plan je gratis intakegesprek"
                 scrolling="no"
-                loading="lazy"
               ></iframe>
             </div>
           </div>
         </div>
       </section>
-      <script src="https://link.msgsndr.com/js/form_embed.js" async></script>
 
     <footer class="site-footer">
       <div class="wrap">
@@ -127,6 +118,7 @@
               <li><a href="over-ons.html">Over ons</a></li>
               <li><a href="kennis.html">Kennis</a></li>
               <li><a href="contact.html">Contact</a></li>
+              <li><a href="vacature.html">Vacature</a></li>
             </ul>
           </div>
           <div class="footer-cta">

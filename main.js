@@ -741,12 +741,27 @@ if (storedUtm.length) {
     const base = link.getAttribute('href').split('?')[0].split('#')[0]
     link.setAttribute('href', `${base}?${query}`)
   })
-  document.querySelectorAll('[data-calendar]').forEach((frame) => {
-    const base = frame.dataset.calendar
-    if (!base) return
-    frame.src = `${base}${base.includes('?') ? '&' : '?'}${query}`
-  })
 }
+
+/* --------------------------------------------------------------------------
+   Agenda: pas laden na een klik, want GoHighLevel plaatst cookies
+   -------------------------------------------------------------------------- */
+
+document.querySelectorAll('[data-calendar-open]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const gate = button.closest('[data-calendar-gate]')
+    const frame = gate.parentElement.querySelector('[data-calendar]')
+    const query = new URLSearchParams(storedUtm).toString()
+    frame.src = query ? `${frame.dataset.calendar}?${query}` : frame.dataset.calendar
+    frame.hidden = false
+    gate.remove()
+    frame.focus()
+    const script = document.createElement('script')
+    script.src = 'https://link.msgsndr.com/js/form_embed.js'
+    script.async = true
+    document.body.appendChild(script)
+  })
+})
 
 /* --------------------------------------------------------------------------
    Consent + analytics
@@ -828,7 +843,9 @@ window.rwwTrack = track
 const consentBanner = document.querySelector('[data-consent]')
 
 if (consentBanner) {
-  if (!readConsent()) consentBanner.classList.add('is-visible')
+  // Alleen vragen als er echt statistieken of advertenties aan staan in config.js
+  const needsConsent = config.ga4Id || config.clarityId || config.metaPixelId
+  if (needsConsent && !readConsent()) consentBanner.classList.add('is-visible')
 
   const choose = (value) => {
     try {

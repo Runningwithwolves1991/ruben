@@ -172,18 +172,22 @@
               </div>
             </div>
             <div class="booking-calendar">
-              <iframe
-                src="https://api.leadconnectorhq.com/widget/bookings/intakegesprek-rww"
+              <div class="calendar-gate" data-calendar-gate>
+                <p class="calendar-gate__title">Kies zelf een moment</p>
+                <p>De agenda komt van GoHighLevel en plaatst cookies, ook voor statistieken. Met de knop ga je daarmee akkoord. <a href="cookies.html">Lees meer over cookies</a>.</p>
+                <button class="btn btn--primary" type="button" data-calendar-open>Toon de agenda</button>
+                <p>Liever niet? <a href="contact.html">Stuur een bericht</a>, dan plannen we het samen.</p>
+              </div>
+              <iframe hidden
+                data-calendar="https://api.leadconnectorhq.com/widget/bookings/intakegesprek-rww"
                 id="ghl-intake-kennis-fuelling-per-uur"
                 title="Plan je gratis intakegesprek"
                 scrolling="no"
-                loading="lazy"
               ></iframe>
             </div>
           </div>
         </div>
       </section>
-      <script src="https://link.msgsndr.com/js/form_embed.js" async></script>
 
     <footer class="site-footer">
       <div class="wrap">
@@ -204,6 +208,7 @@
               <li><a href="over-ons.html">Over ons</a></li>
               <li><a href="kennis.html">Kennis</a></li>
               <li><a href="contact.html">Contact</a></li>
+              <li><a href="vacature.html">Vacature</a></li>
             </ul>
           </div>
           <div class="footer-cta">

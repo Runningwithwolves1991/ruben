@@ -76,22 +76,25 @@
 
             <div>
               <div class="intake-calendar">
-                <iframe
-                  src="https://api.leadconnectorhq.com/widget/bookings/intakegesprek-rww"
+                <div class="calendar-gate" data-calendar-gate>
+                  <p class="calendar-gate__title">Kies zelf een moment</p>
+                  <p>De agenda komt van GoHighLevel en plaatst cookies, ook voor statistieken. Met de knop ga je daarmee akkoord. <a href="cookies.html">Lees meer over cookies</a>.</p>
+                  <button class="btn btn--primary" type="button" data-calendar-open>Toon de agenda</button>
+                </div>
+                <iframe hidden
+                  data-calendar="https://api.leadconnectorhq.com/widget/bookings/intakegesprek-rww"
                   id="ghl-intake-page"
                   title="Plan je gratis intakegesprek"
                   scrolling="no"
-                  loading="lazy"
                 ></iframe>
               </div>
               <p class="form__note" style="margin-top: 16px">
-                Lukt het niet met de agenda? <a href="contact.html">Stuur een bericht</a>, dan plannen we het samen.
+                Liever zonder agenda, of lukt het niet? <a href="contact.html">Stuur een bericht</a>, dan plannen we het samen.
               </p>
             </div>
           </div>
         </div>
       </section>
-      <script src="https://link.msgsndr.com/js/form_embed.js" async></script>
     </main>
 
     <div class="consent" data-consent>
