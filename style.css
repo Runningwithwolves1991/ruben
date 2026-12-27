@@ -5195,3 +5195,27 @@ html.js [data-reveal].is-in {
     font-size: 13px;
   }
 }
+
+.week-table {
+  max-width: 820px;
+  margin-top: 32px;
+  font-size: 17px;
+}
+
+@media (max-width: 700px) {
+  .week-table td::before {
+    display: none;
+  }
+
+  .week-table td:first-child {
+    font-weight: 600;
+  }
+
+  .week-table td:last-child {
+    color: var(--cocoa);
+  }
+
+  .week-table td:empty {
+    display: none;
+  }
+}
