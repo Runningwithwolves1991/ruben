@@ -14,7 +14,7 @@
 
   --max: 1240px;
   --gutter: 24px;
-  --section-y: 160px;
+  --section-y: 120px;
   --radius: 16px;
 
   --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
@@ -2822,7 +2822,7 @@ html.js [data-reveal].is-in {
 
 @media (max-width: 1120px) {
   :root {
-    --section-y: 120px;
+    --section-y: 104px;
   }
 
   .nav__link,
@@ -5218,4 +5218,274 @@ html.js [data-reveal].is-in {
   .week-table td:empty {
     display: none;
   }
+}
+
+/* ---------- spacing en leesbaarheid (december 2026) ---------- */
+
+h1 + p,
+h2 + p {
+  margin-top: 20px;
+}
+
+/* De pijl blijft altijd bij het laatste woord staan. */
+.link-arrow:not(.wheel-mobile-link) {
+  display: inline;
+}
+
+.link-arrow::after {
+  content: "\00a0→";
+}
+
+button.link-arrow {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wheel-panel__text + .link-arrow {
+  display: inline-block;
+  margin-top: 28px;
+}
+
+/* Kaarten met resultaten */
+.case-card.case-card--media {
+  padding: 0;
+  gap: 0;
+}
+
+.case-card--media .case-card__body {
+  flex: 1;
+  padding: 24px;
+}
+
+.case-card--media .case-card__meta,
+.case-card--media .case-card__result-label {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.case-card--media .case-card__result {
+  margin-top: 8px;
+  font-size: 26px;
+  line-height: 1.1;
+  color: var(--cobalt);
+}
+
+.case-card--media .case-card__diff {
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--chocolate);
+}
+
+.case-card--media .case-card__what {
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+.case-card--media .case-card__quote {
+  margin-top: 12px;
+}
+
+.case-card--media .case-card__actions {
+  flex-wrap: nowrap;
+  margin-top: auto;
+}
+
+.case-card--media .case-card__actions::before {
+  content: none;
+}
+
+.case-card__body > :nth-last-child(2) {
+  margin-bottom: 14px;
+}
+
+.case-card__actions .link-arrow {
+  font-size: 15px;
+}
+
+.case-card__share {
+  flex: none;
+  min-height: 36px;
+  padding: 0 16px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.case-card__open {
+  padding: 12px 18px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.case-card__duration {
+  font-size: 12px;
+}
+
+.video-wide + .case-grid,
+.case-grid + .video-row,
+.section-head + .lede + .case-grid {
+  margin-top: 40px;
+}
+
+/* Kleine labels net iets groter */
+.card p.eyebrow,
+.card .card__eyebrow,
+.team-card__panel .eyebrow {
+  font-size: 13px;
+}
+
+.stat__label,
+.pkg__rows span,
+.pkg__flag,
+.video-tile__caption span,
+.booking-quotes figcaption,
+.intake-quotes figcaption,
+.review-card cite,
+.reviews__count,
+.team-card .team-card__role,
+.site-footer__bottom,
+.footer-links a,
+.site-footer h2 {
+  font-size: 12px;
+}
+
+.pkg--featured h3 {
+  color: var(--chocolate);
+}
+
+.reviews {
+  grid-template-columns: 280px 1fr;
+}
+
+@media (min-width: 901px) {
+  .team-card--text {
+    grid-column: span 2;
+  }
+}
+
+/* Fases onder elkaar: de namen passen dan altijd. */
+.phases {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+.phase {
+  padding: 0 0 22px 30px;
+}
+
+.phase:last-child {
+  padding-bottom: 0;
+}
+
+.phase::before {
+  display: block;
+  top: 6px;
+  bottom: -6px;
+  left: 5px;
+  right: auto;
+  width: 1px;
+  height: auto;
+}
+
+.phase:last-child::before {
+  display: none;
+}
+
+.phase::after {
+  top: 6px;
+}
+
+.phase span {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--chocolate);
+}
+
+.wheel__centre-label {
+  font-size: 19px;
+}
+
+.tile::after {
+  background: linear-gradient(180deg, rgba(59, 36, 22, 0.62) 0%, rgba(59, 36, 22, 0.86) 100%);
+}
+
+.thanks--page {
+  padding-bottom: 72px;
+}
+
+.booking-calendar:has(.calendar-gate:not([hidden])) {
+  min-height: 0;
+}
+
+.article-aside .btn {
+  padding-inline: 16px;
+  font-size: 15px;
+}
+
+/* Footer */
+.footer__brand {
+  display: inline-block;
+  margin-bottom: 16px;
+}
+
+.site-footer__line {
+  max-width: none;
+}
+
+.site-footer__line a {
+  color: var(--bone);
+}
+
+.site-footer__line a:hover {
+  color: var(--signal);
+}
+
+.social-link {
+  margin-top: 0;
+}
+
+@media (max-width: 900px) {
+  .reviews {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .featured-case__body .stat-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+.show-more-wrap {
+  max-width: none;
+  text-align: center;
+}
+
+.meta-line {
+  margin-top: 16px;
+}
+
+.author {
+  margin-bottom: 28px;
+}
+
+.booking-calendar {
+  height: auto;
+}
+
+.booking-calendar .calendar-gate {
+  height: auto;
 }

@@ -153,15 +153,14 @@ const caseMedia = (item) => {
   const alt = `${item.naam} — ${item.resultaat}`
   const srcset = `${item.foto.replace(/\.webp$/, '-800.webp')} 800w, ${item.foto} 1080w`
   const inner = `<img src="${item.foto}" srcset="${srcset}" sizes="(max-width: 860px) 100vw, (max-width: 1240px) 50vw, 420px" alt="${escapeHtml(alt)}" width="1080" height="1350" loading="lazy" />
-    <span class="case-card__tag">${escapeHtml(item.sport)}</span>
     ${item.video_duur ? `<span class="case-card__duration">▶ ${escapeHtml(item.video_duur)}</span>` : ''}
-    <span class="case-card__open">${item.video_url ? '▶ Bekijk het verhaal' : 'Bekijk resultaat'}</span>`
+    ${item.video_url ? '<span class="case-card__open">▶ Bekijk de video</span>' : ''}`
 
   if (!item.video_url) {
-    return `<a class="case-card__media" href="${item.foto_full || item.foto}" target="_blank" rel="noopener" aria-label="Bekijk het resultaat van ${escapeHtml(item.naam)}">${inner}</a>`
+    return `<a class="case-card__media" href="${item.foto_full || item.foto}" target="_blank" rel="noopener" aria-label="Bekijk de foto van ${escapeHtml(item.naam)} groot">${inner}</a>`
   }
 
-  return `<button class="case-card__media" type="button" data-case-video="${escapeHtml(item.video_url)}" data-case-poster="${escapeHtml(item.video_poster || item.foto)}" aria-label="Bekijk het verhaal van ${escapeHtml(item.naam)}">${inner}</button>`
+  return `<button class="case-card__media" type="button" data-case-video="${escapeHtml(item.video_url)}" data-case-poster="${escapeHtml(item.video_poster || item.foto)}" aria-label="Bekijk de video van ${escapeHtml(item.naam)}">${inner}</button>`
 }
 
 const caseCard = (item) => {
@@ -181,10 +180,12 @@ const caseCard = (item) => {
       ${item.wat ? `<p class="case-card__what">${escapeHtml(item.wat)}</p>` : ''}
       ${item.quote ? `<blockquote class="case-card__quote">“${escapeHtml(item.quote)}”</blockquote>` : ''}
       <div class="case-card__actions">
-        <a class="link-arrow" href="resultaten.html#${escapeHtml(item.slug)}" data-case-link="${escapeHtml(item.slug)}">${
-          item.video_url ? `Bekijk het verhaal van ${escapeHtml(item.naam)}` : 'Bekijk het resultaat'
-        }</a>
-        <button class="case-card__share" type="button" data-share="${escapeHtml(item.slug)}">Deel</button>
+        ${
+          item.video_url
+            ? '<button class="link-arrow" type="button" data-case-play>Bekijk de video</button>'
+            : `<a class="link-arrow" href="${item.foto_full || item.foto}" target="_blank" rel="noopener">Bekijk de foto groot</a>`
+        }
+        <button class="case-card__share" type="button" data-share="${escapeHtml(item.slug)}" aria-label="Kopieer de link naar het resultaat van ${escapeHtml(item.naam)}">Delen</button>
       </div>
     </div>
   </article>`
@@ -342,7 +343,7 @@ document.addEventListener('click', async (event) => {
 
   try {
     await navigator.clipboard.writeText(url)
-    button.textContent = 'Gekopieerd'
+    button.textContent = 'Link gekopieerd'
   } catch (error) {
     button.textContent = url
   }
@@ -354,24 +355,24 @@ document.addEventListener('click', async (event) => {
 
 // Video inside a case card opens inline; poster only, no autoplay with sound.
 document.addEventListener('click', (event) => {
-  const trigger = event.target.closest('[data-case-video]')
-  if (!trigger) return
+  const play = event.target.closest('[data-case-play]')
+  const trigger = play
+    ? play.closest('.case-card').querySelector('[data-case-video]')
+    : event.target.closest('[data-case-video]')
 
-  const media = trigger
-  const src = media.dataset.caseVideo
-  const poster = media.dataset.casePoster
-
-  if (media.querySelector('video')) {
-    const video = media.querySelector('video')
-    if (video.paused) video.play().catch(() => {})
-    else video.pause()
+  if (!trigger) {
+    // De video staat al open: de knop onder de kaart start hem opnieuw.
+    const open = play && play.closest('.case-card').querySelector('.case-card__media video')
+    if (open) open.play().catch(() => {})
     return
   }
 
-  media.innerHTML = `<video src="${src}" poster="${poster}" controls playsinline preload="metadata"></video>`
-  const video = media.querySelector('video')
-  video.play().catch(() => {})
-  media.classList.add('is-playing')
+  // Een video hoort niet in een knop: vervang de knop door een gewoon vlak.
+  const media = document.createElement('div')
+  media.className = 'case-card__media is-playing'
+  media.innerHTML = `<video src="${trigger.dataset.caseVideo}" poster="${trigger.dataset.casePoster}" controls playsinline preload="metadata"></video>`
+  trigger.replaceWith(media)
+  media.querySelector('video').play().catch(() => {})
 })
 
 /* --------------------------------------------------------------------------
@@ -406,12 +407,12 @@ if (mobileCta && heroSection) {
    -------------------------------------------------------------------------- */
 
 const PILLARS = [
-  { key: 'TRAIN', desc: 'in je horloge' },
-  { key: 'BUILD', desc: 'kracht & mobiliteit' },
-  { key: 'FUEL', desc: 'voeding mee' },
-  { key: 'RECOVER', desc: 'slaap & stress' },
-  { key: 'ANALYZE', desc: 'data, geen religie' },
-  { key: 'ADAPT', desc: 'elke 2 weken' },
+  { key: 'TRAIN', label: 'TRAINING', desc: 'in je horloge' },
+  { key: 'BUILD', label: 'KRACHT', desc: 'en mobiliteit' },
+  { key: 'FUEL', label: 'VOEDING', desc: 'past bij je dag' },
+  { key: 'RECOVER', label: 'HERSTEL', desc: 'slaap en stress' },
+  { key: 'ANALYZE', label: 'DATA', desc: 'als hulpmiddel' },
+  { key: 'ADAPT', label: 'BIJSTUREN', desc: 'elke 2 weken' },
 ]
 
 const wheelLabel = document.querySelector('[data-wheel-label]')
@@ -440,9 +441,9 @@ function buildWheelSvg() {
     const rot = index % 2 === 0 ? -18 : 18
 
     pieces += `
-      <g class="wheel__piece" data-pillar="${pillar.key}" tabindex="0" role="button" aria-label="${pillar.key}" style="--i:${index};--dx:${dx}px;--dy:${dy}px;--rot:${rot}deg">
+      <g class="wheel__piece" data-pillar="${pillar.key}" tabindex="0" role="button" aria-label="${pillar.label}" style="--i:${index};--dx:${dx}px;--dy:${dy}px;--rot:${rot}deg">
         <rect class="wheel__pill" x="${(x - pillW / 2).toFixed(1)}" y="${(y - pillH / 2).toFixed(1)}" width="${pillW}" height="${pillH}" rx="20" />
-        <text class="wheel__label" x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}" text-anchor="middle">${pillar.key}</text>
+        <text class="wheel__label" x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}" text-anchor="middle">${pillar.label}</text>
         <text class="wheel__desc" x="${x.toFixed(1)}" y="${(y + pillH / 2 + 17).toFixed(1)}" text-anchor="middle">${pillar.desc}</text>
       </g>`
 
@@ -501,7 +502,7 @@ function initWheel(wheel) {
       piece.classList.toggle('is-active', active)
       piece.setAttribute('aria-pressed', String(active))
     })
-    if (wheelLabel) wheelLabel.textContent = key
+    if (wheelLabel) wheelLabel.textContent = PILLARS.find((pillar) => pillar.key === key).label
     if (wheelText) wheelText.innerHTML = copy[key]
     if (accordion) {
       accordion.querySelectorAll('[data-accordion]').forEach((item) => {
@@ -518,7 +519,7 @@ function initWheel(wheel) {
       (pillar) => `
       <div class="wheel-accordion__item" data-accordion="${pillar.key}">
         <button class="wheel-accordion__btn" type="button" aria-expanded="false">
-          <span class="wheel-accordion__name">${pillar.key}</span>
+          <span class="wheel-accordion__name">${pillar.label}</span>
           <span class="wheel-accordion__plus" aria-hidden="true">+</span>
         </button>
         <div class="wheel-accordion__panel"><div>${copy[pillar.key] || ''}</div></div>
@@ -678,7 +679,7 @@ document.querySelectorAll('[data-contact-form]').forEach((form) => {
       })
       if (!response.ok) throw new Error('Request failed')
       form.reset()
-      show('Bedankt. Je bericht is binnen — je hoort snel van ons.', 'ok')
+      show('Bedankt. Je bericht is binnen. Je hoort snel van ons.', 'ok')
       track('Lead', { content_name: 'Contactformulier' })
     } catch (error) {
       show('Er ging iets mis bij het versturen. Probeer het opnieuw of plan je intakegesprek.', 'error')
